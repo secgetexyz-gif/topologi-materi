@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Topologi Ring — Panduan Lengkap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CSS VARIABLES & RESET
+    ============================================================ */
+    :root {
+      --bg-deep:      #080808;
+      --bg-base:      #0f0f0f;
+      --bg-card:      #141414;
+      --bg-card-hover:#1a1a1a;
+      --bg-line:      #1e1e1e;
+      --gold:         #c9a84c;
+      --gold-light:   #e8d5a3;
+      --gold-dim:     #7a6330;
+      --cream:        #f0ead6;
+      --white:        #fafafa;
+      --muted:        #5a5a5a;
+      --muted-light:  #8a8a8a;
+      --text:         #d8d0bc;
+      --text-soft:    #a09880;
+      --radius:       4px;
+      --radius-lg:    8px;
+      --transition:   0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       SCROLLBAR
+    ============================================================ */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+    /* ============================================================
+       TYPOGRAPHY
+    ============================================================ */
+    h1, h2, h3, .display {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .display-xl {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 300;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      color: var(--cream);
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 300;
+      color: var(--cream);
+      letter-spacing: -0.02em;
+    }
+
+    .label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    p { color: var(--text); font-size: 0.95rem; }
+
+    strong { color: var(--cream); font-weight: 500; }
+
+    /* ============================================================
+       LAYOUT UTILITIES
+    ============================================================ */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 clamp(1.25rem, 5vw, 3rem);
+    }
+
+    .section {
+      padding: clamp(4rem, 10vw, 8rem) 0;
+      border-bottom: 1px solid var(--bg-line);
+      position: relative;
+    }
+
+    .section:last-child { border-bottom: none; }
+
+    .section-header {
+      margin-bottom: 3rem;
+    }
+
+    .section-header .label { margin-bottom: 0.75rem; display: block; }
+
+    .divider {
+      width: 3rem;
+      height: 1px;
+      background: linear-gradient(to right, var(--gold), transparent);
+      margin: 1.25rem 0 1.5rem;
+    }
+
+    /* ============================================================
+       NAV
+    ============================================================ */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.25rem 0;
+      background: rgba(8, 8, 8, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(201, 168, 76, 0.1);
+      transition: padding var(--transition);
+    }
+
+    nav .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: var(--cream);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-brand span { color: var(--gold); }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted-light);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+
+    .nav-links a:hover { color: var(--gold); }
+
+    /* Mobile nav */
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .nav-toggle span {
+      display: block;
+      width: 22px;
+      height: 1px;
+      background: var(--cream);
+      transition: var(--transition);
+    }
+
+    @media (max-width: 700px) {
+      .nav-links { display: none; }
+      .nav-toggle { display: flex; }
+    }
+
+    /* ============================================================
+       HERO SECTION
+    ============================================================ */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 80px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--bg-line);
+    }
+
+    /* Subtle grain overlay */
+    #hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      width: 100%;
+    }
+
+    .hero-text { position: relative; z-index: 2; }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 2rem;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .hero-subtitle {
+      margin-top: 1.5rem;
+      max-width: 480px;
+      font-size: 1.05rem;
+      color: var(--text-soft);
+      line-height: 1.8;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 2.5rem;
+      padding: 0.875rem 1.75rem;
+      border: 1px solid rgba(201, 168, 76, 0.35);
+      color: var(--gold);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+      z-index: -1;
+    }
+
+    .hero-cta:hover {
+      color: var(--bg-deep);
+      border-color: var(--gold);
+    }
+
+    .hero-cta:hover::before { transform: scaleX(1); }
+
+    .hero-cta svg { width: 14px; height: 14px; }
+
+    /* Hero stats bar */
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--bg-line);
+    }
+
+    .hero-stat-item { }
+    .hero-stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 300;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .hero-stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    /* ============================================================
+       RING ANIMATION CANVAS
+    ============================================================ */
+    #ring-canvas-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #ring-canvas {
+      width: 100%;
+      max-width: 460px;
+      height: auto;
+      aspect-ratio: 1;
+    }
+
+    @media (max-width: 850px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+      #ring-canvas-container { order: -1; }
+      #ring-canvas { max-width: 320px; }
+    }
+
+    /* ============================================================
+       INFO CARDS
+    ============================================================ */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--bg-line);
+      border-radius: var(--radius-lg);
+      padding: 2rem 2rem 2rem;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(201, 168, 76, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(201, 168, 76, 0.25);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+      color: var(--gold);
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      color: var(--cream);
+      margin-bottom: 0.75rem;
+    }
+
+    /* ============================================================
+       GRID LAYOUTS
+    ============================================================ */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .grid-auto {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 700px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (min-width: 701px) and (max-width: 950px) {
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ============================================================
+       DEFINITION SECTION (01)
+    ============================================================ */
+    .definition-block {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .definition-index {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 6rem;
+      font-weight: 300;
+      color: rgba(201, 168, 76, 0.08);
+      line-height: 1;
+      user-select: none;
+    }
+
+    @media (max-width: 700px) {
+      .definition-block { grid-template-columns: 1fr; }
+      .definition-index { font-size: 3rem; }
+    }
+
+    /* ============================================================
+       CARA KERJA — STEPS
+    ============================================================ */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+      padding: 1.75rem 0;
+      border-bottom: 1px solid var(--bg-line);
+      transition: var(--transition);
+    }
+
+    .step-item:last-child { border-bottom: none; }
+
+    .step-item:hover .step-num { color: var(--gold); }
+
+    .step-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1;
+      transition: color var(--transition);
+    }
+
+    .step-content {}
+    .step-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      color: var(--cream);
+      margin-bottom: 0.5rem;
+      font-weight: 400;
+    }
+
+    /* ============================================================
+       PERANGKAT TABLE
+    ============================================================ */
+    .device-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .device-table th {
+      padding: 0.875rem 1rem;
+      text-align: left;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(201, 168, 76, 0.04);
+      border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+    }
+
+    .device-table td {
+      padding: 0.875rem 1rem;
+      color: var(--text);
+      border-bottom: 1px solid var(--bg-line);
+      vertical-align: top;
+    }
+
+    .device-table tr:last-child td { border-bottom: none; }
+
+    .device-table tr:hover td {
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .device-table td:first-child {
+      color: var(--cream);
+      font-weight: 500;
+      min-width: 160px;
+    }
+
+    /* ============================================================
+       PRO / CON CARDS
+    ============================================================ */
+    .pro-con-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 700px) {
+      .pro-con-grid { grid-template-columns: 1fr; }
+    }
+
+    .pro-card {
+      border-color: rgba(80, 200, 120, 0.2);
+    }
+
+    .con-card {
+      border-color: rgba(200, 80, 80, 0.15);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.625rem;
+      border-radius: 2px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+
+    .badge-pro {
+      background: rgba(80, 200, 120, 0.1);
+      color: #6bcf8f;
+      border: 1px solid rgba(80, 200, 120, 0.2);
+    }
+
+    .badge-con {
+      background: rgba(200, 80, 80, 0.08);
+      color: #cf8080;
+      border: 1px solid rgba(200, 80, 80, 0.15);
+    }
+
+    .list-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .list-items li {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .list-items li::before {
+      content: '—';
+      color: var(--gold-dim);
+      flex-shrink: 0;
+      margin-top: 0.05rem;
+    }
+
+    /* ============================================================
+       KEGUNAAN CARDS
+    ============================================================ */
+    .use-card {
+      padding: 1.75rem;
+    }
+
+    .use-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      font-weight: 300;
+      color: rgba(201, 168, 76, 0.15);
+      line-height: 1;
+      margin-bottom: 0.75rem;
+    }
+
+    /* ============================================================
+       CONCLUSION / KESIMPULAN
+    ============================================================ */
+    #kesimpulan {
+      background: linear-gradient(to bottom, var(--bg-deep), #0c0c0c);
+    }
+
+    .conclusion-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(201, 168, 76, 0.12);
+      border-radius: var(--radius-lg);
+      padding: clamp(2rem, 5vw, 4rem);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .conclusion-card::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; right: -60px;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201, 168, 76, 0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .conclusion-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.2rem, 3vw, 1.6rem);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--cream);
+      line-height: 1.6;
+      border-left: 2px solid var(--gold);
+      padding-left: 1.5rem;
+      margin: 1.5rem 0 2rem;
+    }
+
+    /* ============================================================
+       INTERACTIVE RING DIAGRAM (Detail Section)
+    ============================================================ */
+    .ring-diagram-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 2.5rem 0;
+    }
+
+    #detail-canvas {
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 1;
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer {
+      padding: 3rem 0;
+      border-top: 1px solid var(--bg-line);
+    }
+
+    footer .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      color: var(--cream);
+    }
+
+    .footer-brand span { color: var(--gold); }
+
+    .footer-note {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       FADE-IN ANIMATION ON SCROLL
+    ============================================================ */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       HIGHLIGHT CHIP
+    ============================================================ */
+    .highlight-chip {
+      display: inline-block;
+      background: rgba(201, 168, 76, 0.08);
+      border: 1px solid rgba(201, 168, 76, 0.18);
+      color: var(--gold-light);
+      padding: 0.2rem 0.6rem;
+      border-radius: 2px;
+      font-size: 0.85em;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ============================================================
+       SECTION NUMBER BADGE
+    ============================================================ */
+    .section-number {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      color: var(--gold-dim);
+      margin-bottom: 0.4rem;
+    }
+
+    /* ============================================================
+       RESPONSIVE TWEAKS
+    ============================================================ */
+    @media (max-width: 500px) {
+      .hero-stats { flex-wrap: wrap; gap: 1.5rem; }
+      .hero-cta { font-size: 0.6rem; padding: 0.75rem 1.25rem; }
+    }
+
+    /* ============================================================
+       ANIMATED GOLD LINE (decoration)
+    ============================================================ */
+    .gold-line {
+      position: absolute;
+      left: 0; top: 0;
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent, var(--gold-dim), transparent);
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       PULSE DOT
+    ============================================================ */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    .pulse-dot {
+      display: inline-block;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: pulse 2s ease-in-out infinite;
+      vertical-align: middle;
+      margin-right: 0.4rem;
+    }
+
+    /* ============================================================
+       BACK TO TOP
+    ============================================================ */
+    #back-top {
+      position: fixed;
+      bottom: 2rem; right: 2rem;
+      width: 42px; height: 42px;
+      border: 1px solid rgba(201, 168, 76, 0.3);
+      background: var(--bg-card);
+      color: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all var(--transition);
+      z-index: 50;
+      text-decoration: none;
+      border-radius: var(--radius);
+    }
+
+    #back-top.show { opacity: 1; transform: translateY(0); }
+    #back-top:hover { background: var(--gold); color: var(--bg-deep); }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       NAVIGATION
+  ============================================================ -->
+  <nav aria-label="Navigasi utama">
+    <div class="container">
+      <a href="#hero" class="nav-brand">Topologi <span>Ring</span></a>
+      <ul class="nav-links" role="list">
+        <li><a href="#pengertian-topologi">Topologi</a></li>
+        <li><a href="#topologi-jaringan">Jaringan</a></li>
+        <li><a href="#topologi-ring">Ring</a></li>
+        <li><a href="#cara-kerja">Cara Kerja</a></li>
+        <li><a href="#perangkat">Perangkat</a></li>
+        <li><a href="#kelebihan">Pro & Con</a></li>
+        <li><a href="#kegunaan">Kegunaan</a></li>
+        <li><a href="#kesimpulan">Kesimpulan</a></li>
+      </ul>
+      <div class="nav-toggle" id="navToggle" aria-label="Toggle menu" role="button" tabindex="0">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <section id="hero" aria-label="Hero section">
+    <div class="container">
+      <div class="hero-inner">
+
+        <!-- TEXT -->
+        <div class="hero-text">
+          <div class="hero-eyebrow">
+            <span class="label">Teknologi Jaringan Komputer</span>
+          </div>
+
+          <h1 class="display-xl">Topologi<br /><em>Ring</em></h1>
+
+          <p class="hero-subtitle">
+            Arsitektur jaringan melingkar di mana setiap perangkat terhubung secara serial membentuk sebuah cincin tertutup — sebuah desain yang elegan dengan aliran data yang teratur dan terstruktur.
+          </p>
+
+          <a href="#pengertian-topologi" class="hero-cta">
+            Mulai Menjelajahi
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          </a>
+
+          <!-- Author credit -->
+          <div style="margin-top:2rem; display:flex; align-items:center; gap:0.6rem;">
+            <div style="width:1.5rem; height:1px; background:var(--gold-dim);"></div>
+            <span style="font-family:'DM Mono',monospace; font-size:0.6rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted);">Disusun oleh</span>
+            <span style="font-family:'Cormorant Garamond',serif; font-size:0.95rem; color:var(--text-soft); font-style:italic;">Syuja Al-Aushaf Putra Ichwan</span>
+          </div>
+
+          <div class="hero-stats">
+            <div class="hero-stat-item">
+              <div class="hero-stat-num">9</div>
+              <div class="hero-stat-label">Topik Utama</div>
+            </div>
+            <div class="hero-stat-item">
+              <div class="hero-stat-num">Token</div>
+              <div class="hero-stat-label">Metode Transfer</div>
+            </div>
+            <div class="hero-stat-item">
+              <div class="hero-stat-num">Ring</div>
+              <div class="hero-stat-label">Arsitektur Cincin</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CANVAS -->
+        <div id="ring-canvas-container">
+          <canvas id="ring-canvas" aria-label="Animasi topologi ring interaktif"></canvas>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       01 — PENGERTIAN TOPOLOGI
+  ============================================================ -->
+  <section id="pengertian-topologi" class="section" aria-labelledby="title-01">
+    <div class="container">
+
+      <div class="section-header fade-up">
+        <span class="label">01 — Pengertian Topologi</span>
+        <div class="divider"></div>
+        <h2 class="section-title" id="title-01">Apa Itu Topologi?</h2>
+      </div>
+
+      <div class="definition-block fade-up">
+        <div>
+          <div class="definition-index">01</div>
+        </div>
+        <div>
+          <p style="font-size:1.05rem; line-height: 1.9; color: var(--text);">
+            Topologi berasal dari bahasa Yunani — <strong><em>topos</em></strong> yang berarti <em>tempat</em>, dan <strong><em>logos</em></strong> yang berarti <em>ilmu</em>. Secara harfiah, topologi adalah <strong>ilmu yang mempelajari bentuk, struktur, dan hubungan ruang</strong>.
+          </p>
+          <br />
+          <p style="font-size:0.95rem; color: var(--text-soft);">
+            Dalam konteks yang lebih luas, topologi merujuk pada cara atau pola bagaimana elemen-elemen dalam suatu sistem <strong>disusun, dihubungkan, dan berinteraksi satu sama lain</strong>. Konsep ini tidak hanya relevan dalam matematika dan fisika, tetapi juga dalam dunia teknologi informasi — khususnya dalam desain arsitektur jaringan komputer.
+          </p>
+          <br />
+          <p style="font-size:0.95rem; color: var(--text-soft);">
+            Topologi mendefinisikan <strong>kerangka relasional</strong>: bagaimana sebuah titik (node) berkaitan dengan titik lainnya, jalur mana yang tersedia, dan bagaimana sistem secara keseluruhan bereaksi ketika salah satu elemen berubah atau mengalami gangguan.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       02 — TOPOLOGI JARINGAN KOMPUTER
+  ============================================================ -->
+  <section id="topologi-jaringan" class="section" aria-labelledby="title-02">
+    <div class="container">
+
+      <div class="section-header fade-up">
+        <span class="label">02 — Topologi Jaringan</span>
+        <div class="divider"></div>
+        <h2 class="section-title" id="title-02">Topologi Jaringan Komputer</h2>
+      </div>
+
+      <div class="grid-auto fade-up" style="gap: 1.5rem; margin-bottom: 2.5rem;">
+
+        <div class="card">
+          <div class="card-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+          </div>
+          <h3 class="card-title">Definisi</h3>
+          <p>Topologi jaringan komputer adalah <strong>pola atau desain arsitektur</strong> yang menggambarkan bagaimana komputer, server, switch, dan perangkat jaringan lainnya dihubungkan satu sama lain — baik secara fisik maupun logis.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <h3 class="card-title">Topologi Fisik vs. Logis</h3>
+          <p><strong>Topologi fisik</strong> menggambarkan susunan aktual kabel dan perangkat keras di ruang nyata. <strong>Topologi logis</strong> menggambarkan bagaimana data mengalir dalam jaringan — terlepas dari wujud fisiknya.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </div>
+          <h3 class="card-title">Mengapa Penting?</h3>
+          <p>Pemilihan topologi yang tepat sangat memengaruhi <strong>performa, keandalan, biaya instalasi</strong>, dan kemudahan pemeliharaan suatu jaringan. Setiap topologi memiliki karakteristik, kelebihan, dan batasan uniknya sendiri.</p>
+        </div>
+
+      </div>
+
+      <div class="card fade-up" style="padding: 1.75rem 2rem;">
+        <p style="font-size:0.9rem; color:var(--text-soft);">
+          <span class="pulse-dot"></span>
+          Beberapa jenis topologi jaringan yang umum dikenal meliputi:
+          <span class="highlight-chip">Bus</span>
+          <span class="highlight-chip">Star</span>
+          <span class="highlight-chip" style="background:rgba(201,168,76,0.12); border-color:rgba(201,168,76,0.3); color:var(--gold);">Ring</span>
+          <span class="highlight-chip">Mesh</span>
+          <span class="highlight-chip">Tree</span>
+          <span class="highlight-chip">Hybrid</span>
+          — masing-masing dengan pendekatan berbeda dalam menghubungkan perangkat dan mengelola aliran data.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       03 — PENGERTIAN TOPOLOGI RING
+  ============================================================ -->
+  <section id="topologi-ring" class="section" aria-labelledby="title-03">
+    <div class="container">
+
+      <div class="section-header fade-up">
+        <span class="label">03 — Topologi Ring</span>
+        <div class="divider"></div>
+        <h2 class="section-title" id="title-03">Pengertian Topologi Ring</h2>
+      </div>
+
+      <div class="definition-block fade-up">
+        <div>
+          <div class="definition-index">03</div>
+        </div>
+        <div>
+          <p style="font-size:1.05rem; line-height:1.9;">
+            Topologi Ring adalah arsitektur jaringan di mana setiap perangkat (<em>node</em>) terhubung ke tepat <strong>dua perangkat lainnya</strong> — satu di sisi kiri dan satu di sisi kanan — membentuk sebuah <strong>jalur melingkar tertutup</strong> menyerupai cincin.
+          </p>
+          <br />
+          <p>
+            Data tidak dikirim langsung dari sumber ke tujuan. Sebaliknya, data bergerak secara <strong>searah</strong> (unidirectional) atau <strong>dua arah</strong> (bidirectional pada dual ring) melalui setiap node dalam lingkaran, hingga sampai ke node tujuan.
+          </p>
+          <br />
+          <p>
+            Metode akses yang digunakan adalah <strong>Token Passing</strong> — sebuah sinyal khusus bernama <em>token</em> beredar terus-menerus dalam ring. Sebuah node hanya boleh mengirim data ketika ia <strong>memegang token</strong> tersebut.
+          </p>
+        </div>
+      </div>
+
+      <div class="ring-diagram-wrapper fade-up">
+        <canvas id="detail-canvas" aria-label="Diagram detail topologi ring dengan token passing"></canvas>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       04 — CARA KERJA
+  ============================================================ -->
+  <section id="cara-kerja" class="section" aria-labelledby="title-04">
+    <div class="container">
+
+      <div class="section-header fade-up">
+        <span class="label">04 — Cara Kerja</span>
+        <div class="divider"></div>
+        <h2 class="section-title" id="title-04">Bagaimana Topologi Ring Bekerja?</h2>
+        <p style="max-width:560px; margin-top:1rem; color:var(--text-soft);">
+          Sistem kerja topologi ring diatur oleh mekanisme token passing yang disiplin — memastikan tidak ada tabrakan data dan setiap node mendapat giliran yang adil.
+        </p>
+      </div>
+
+      <div class="steps-list fade-up">
+
+        <div class="step-item">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <div class="step-title">Token Beredar dalam Ring</div>
+            <p>Sebuah sinyal kontrol kecil yang disebut <strong>token</strong> terus-menerus beredar searah jarum jam (atau berlawanan, tergantung konfigurasi) melalui setiap node dalam ring saat jaringan dalam kondisi idle.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <div class="step-title">Node Menangkap Token</div>
+            <p>Ketika sebuah node ingin mengirim data, ia <strong>menunggu hingga token tiba</strong> padanya. Setelah token diterima, node tersebut "mengklaim" token — mengubahnya dari free token menjadi busy token — dan mulai mengirimkan paket data.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <div class="step-title">Data Berpindah Searah</div>
+            <p>Paket data berjalan melalui setiap node secara berurutan. Setiap node yang dilewati membaca alamat tujuan pada paket. Jika bukan miliknya, node meneruskan paket ke node berikutnya dalam ring.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">04</div>
+          <div class="step-content">
+            <div class="step-title">Node Tujuan Menerima Data</div>
+            <p>Ketika paket mencapai <strong>node tujuan</strong> yang sesuai dengan alamat, node tersebut menyalin isi paket ke memorinya dan menandai paket sebagai "telah diterima" sebelum meneruskannya kembali.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">05</div>
+          <div class="step-content">
+            <div class="step-title">Token Dilepas Kembali</div>
+            <p>Setelah paket kembali ke node pengirim dan pengirim mengonfirmasi paket telah diterima, node pengirim <strong>melepas token</strong> — mengubahnya kembali menjadi free token — agar node lain dapat menggunakannya untuk pengiriman berikutnya.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">06</div>
+          <div class="step-content">
+            <div class="step-title">Siklus Berlanjut</div>
+            <p>Token bebas kembali beredar dalam ring, dan node berikutnya yang membutuhkan transmisi akan menangkap token tersebut. Proses ini berlangsung terus-menerus selama jaringan aktif — menghasilkan aliran data yang <strong>teratur, adil, dan bebas tabrakan</strong>.</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       05 — PERANGKAT
+  ============================================================ -->
+  <section id="perangkat" class="section" aria-labelledby="title-05">
+    <div class="container">
+
+      <div class="section-header fade-up">
+        <span class="label">05 — Perangkat yang Dibutuhkan</span>
+        <div class="divider"></div>
+        <h2 class="section-title" id="title-05">Komponen Jaringan Ring</h2>
+        <p style="max-width:500px; margin-top:1rem; color:var(--text-soft);">
+          Membangun topologi ring memerlukan kombinasi perangkat keras dan media transmisi yang spesifik untuk memastikan aliran data yang kontinyu.
+        </p>
+      </div>
+
+      <div class="card fade-up" style="padding: 0; overflow:hidden;">
+        <table class="device-table" role="table" aria-label="Tabel perangkat topologi ring">
+          <thead>
+            <tr>
+              <th scope="col">Perangkat</th>
+              <th scope="col">Fungsi Utama</th>
+              <th scope="col">Catatan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Komputer / Workstation</td>
+              <td>Node utama jaringan yang mengirim dan menerima data melalui ring</td>
+              <td>Setiap komputer menjadi bagian dari jalur transmisi</td>
+            </tr>
+            <tr>
+              <td>Network Interface Card (NIC)</td>
+              <td>Kartu jaringan yang memungkinkan komputer terhubung ke media transmisi ring</td>
+              <td>Harus kompatibel dengan standar token ring (IEEE 802.5)</td>
+            </tr>
+            <tr>
+              <td>Kabel Twisted Pair / Fiber Optik</td>
+              <td>Media transmisi fisik yang menghubungkan node-node secara serial</td>
+              <td>Fiber optik memberikan performa lebih tinggi dan jangkauan lebih jauh</td>
+            </tr>
+            <tr>
+              <td>Multistation Access Unit (MAU/MSAU)</td>
+              <td>Hub khusus yang mengelola koneksi fisik node-node dalam ring token</td>
+              <td>Digunakan pada implementasi Token Ring IEEE 802.5</td>
+            </tr>
+            <tr>
+              <td>Ring Switch / Token Ring Switch</td>
+              <td>Menghubungkan beberapa ring atau meningkatkan kapasitas jaringan</td>
+              <td>Opsional; digunakan pada jaringan ring yang lebih besar dan kompleks</td>
+            </tr>
+            <tr>
+              <td>Repeater</td>
+              <td>Memperkuat sinyal yang melemah seiring bertambahnya jarak antar node</td>
+              <td>Penting pada ring dengan jarak antar node yang cukup jauh</td>
+            </tr>
+            <tr>
+              <td>Server / Hub Manajemen</td>
+              <td>Memantau lalu lintas data, mengelola token, dan mendiagnosis masalah jaringan</td>
+              <td>Opsional namun sangat disarankan pada jaringan enterprise</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       06 & 07 — KELEBIHAN & KEKURANGAN
+  ============================================================ -->
+  <section id="kelebihan" class="section" aria-labelledby="title-0607">
+    <div class="container">
+
+      <div class="section-header fade-up">
+        <span class="label">06 &amp; 07 — Pro &amp; Con</span>
+        <div class="divider"></div>
+        <h2 class="section-title" id="title-0607">Kelebihan &amp; Kekurangan</h2>
+        <p style="max-width:520px; margin-top:1rem; color:var(--text-soft);">
+          Seperti setiap arsitektur jaringan, topologi ring memiliki kekuatan yang membuatnya unggul dalam situasi tertentu, sekaligus kelemahan yang perlu diperhitungkan.
+        </p>
+      </div>
+
+      <div class="pro-con-grid fade-up">
+
+        <!-- KELEBIHAN -->
+        <div class="card pro-card">
+          <span class="badge badge-pro">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Kelebihan
+          </span>
+          <ul class="list-items">
+            <li><strong>Performa stabil saat beban tinggi.</strong> Mekanisme token passing mencegah tabrakan data, sehingga performa tidak menurun drastis meski lalu lintas jaringan padat.</li>
+            <li><strong>Tidak ada tabrakan data (collision-free).</strong> Berbeda dengan topologi bus, ring menjamin hanya satu node yang mengirim data pada satu waktu — eliminasi total collision.</li>
+            <li><strong>Distribusi beban yang adil.</strong> Setiap node mendapat kesempatan transmisi yang setara berkat rotasi token yang teratur.</li>
+            <li><strong>Instalasi relatif sederhana.</strong> Setiap node hanya perlu terhubung ke dua tetangganya, membuat proses konfigurasi lebih mudah dipahami.</li>
+            <li><strong>Mudah menambah atau mengurangi node.</strong> Penambahan node dapat dilakukan dengan memutus sambungan di satu titik dan menyisipkan node baru ke dalam cincin.</li>
+            <li><strong>Biaya pemasangan kabel lebih hemat</strong> dibandingkan topologi mesh penuh, karena setiap node hanya membutuhkan dua koneksi.</li>
+          </ul>
+        </div>
+
+        <!-- KEKURANGAN -->
+        <div class="card con-card">
+          <span class="badge badge-con">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Kekurangan
+          </span>
+          <ul class="list-items">
+            <li><strong>Satu titik kegagalan menghentikan seluruh jaringan.</strong> Jika satu node atau kabel mengalami kerusakan, seluruh ring terputus dan semua komunikasi terhenti (kecuali dual ring digunakan).</li>
+            <li><strong>Troubleshooting lebih sulit.</strong> Menemukan node atau segmen kabel yang bermasalah dalam sebuah ring memerlukan pemeriksaan berurutan dan alat diagnostik khusus.</li>
+            <li><strong>Latensi meningkat seiring jumlah node.</strong> Semakin banyak node dalam ring, semakin lama waktu yang dibutuhkan token untuk mencapai node tertentu.</li>
+            <li><strong>Tergantung pada semua node yang aktif.</strong> Setiap node bertindak sebagai relay; node yang mati atau bermasalah dapat memutus aliran token dalam ring.</li>
+            <li><strong>Kurang fleksibel untuk jaringan modern berskala besar.</strong> Teknologi Ethernet dan arsitektur star berbasis switch lebih umum digunakan saat ini karena lebih scalable.</li>
+            <li><strong>Penambahan node memerlukan downtime.</strong> Untuk menyisipkan node baru secara fisik, ring perlu diputus sesaat — menyebabkan gangguan sementara pada jaringan.</li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       08 — MANFAAT / KEGUNAAN
+  ============================================================ -->
+  <section id="kegunaan" class="section" aria-labelledby="title-08">
+    <div class="container">
+
+      <div class="section-header fade-up">
+        <span class="label">08 — Manfaat &amp; Kegunaan</span>
+        <div class="divider"></div>
+        <h2 class="section-title" id="title-08">Manfaat Topologi Ring</h2>
+        <p style="max-width:520px; margin-top:1rem; color:var(--text-soft);">
+          Di balik keterbatasannya, topologi ring menawarkan keunggulan nyata dalam skenario spesifik yang membutuhkan keadilan transmisi dan determinisme waktu.
+        </p>
+      </div>
+
+      <div class="grid-3 fade-up">
+
+        <div class="card use-card">
+          <div class="use-number">01</div>
+          <h3 class="card-title">Jaringan Perkantoran Kecil</h3>
+          <p>Ideal untuk lingkungan kantor dengan jumlah komputer terbatas yang memerlukan transmisi data yang tertib dan dapat diprediksi tanpa investasi infrastruktur yang besar.</p>
+        </div>
+
+        <div class="card use-card">
+          <div class="use-number">02</div>
+          <h3 class="card-title">Lingkungan Industri &amp; Manufaktur</h3>
+          <p>Digunakan dalam sistem kontrol industri (SCADA, PLC) di mana <strong>determinisme waktu transmisi</strong> sangat kritis — topologi ring menjamin setiap node mendapat giliran tepat waktu.</p>
+        </div>
+
+        <div class="card use-card">
+          <div class="use-number">03</div>
+          <h3 class="card-title">Jaringan Serat Optik Backbone</h3>
+          <p>Teknologi SONET/SDH menggunakan arsitektur dual ring fiber optik untuk jaringan telekomunikasi backbone dengan kapasitas besar dan ketahanan tinggi terhadap gangguan.</p>
+        </div>
+
+        <div class="card use-card">
+          <div class="use-number">04</div>
+          <h3 class="card-title">Sistem dengan Prioritas Keadilan</h3>
+          <p>Ketika setiap node harus mendapatkan waktu transmisi yang <strong>setara dan adil</strong> — tanpa ada satu node yang memonopoli bandwidth — token passing ring adalah solusi yang tepat.</p>
+        </div>
+
+        <div class="card use-card">
+          <div class="use-number">05</div>
+          <h3 class="card-title">Laboratorium Komputer &amp; Kampus</h3>
+          <p>Populer digunakan dalam lingkungan pendidikan dan laboratorium di mana jumlah komputer terstruktur dan beban jaringan dapat diprediksi dan dikelola.</p>
+        </div>
+
+        <div class="card use-card">
+          <div class="use-number">06</div>
+          <h3 class="card-title">Dasar Pemahaman Protokol Modern</h3>
+          <p>Mempelajari topologi ring membangun fondasi pemahaman tentang <strong>protokol jaringan deterministik</strong> yang menjadi dasar bagi banyak teknologi jaringan modern seperti FDDI, RPR, dan Ethernet ring.</p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       09 — KESIMPULAN
+  ============================================================ -->
+  <section id="kesimpulan" class="section" aria-labelledby="title-09">
+    <div class="container">
+
+      <div class="section-header fade-up">
+        <span class="label">09 — Kesimpulan</span>
+        <div class="divider"></div>
+        <h2 class="section-title" id="title-09">Penutup</h2>
+      </div>
+
+      <div class="conclusion-card fade-up">
+
+        <p class="label">Ringkasan</p>
+
+        <blockquote class="conclusion-quote">
+          "Topologi Ring bukan sekadar arsitektur jaringan — ia adalah filosofi tentang ketertiban, keadilan, dan determinisme dalam komunikasi data."
+        </blockquote>
+
+        <p style="margin-bottom:1rem;">
+          Topologi Ring merupakan salah satu arsitektur jaringan yang paling terstruktur dan elegan dalam sejarah teknologi komputer. Dengan memanfaatkan mekanisme <strong>token passing</strong>, topologi ini berhasil menyelesaikan masalah fundamental yang dihadapi arsitektur bus — yaitu tabrakan data — dengan cara yang sangat sistematis dan deterministik.
+        </p>
+
+        <p style="margin-bottom:1rem;">
+          Setiap node dalam ring berperan sebagai <strong>pengirim sekaligus repeater</strong> — menerima, memproses, dan meneruskan sinyal ke node berikutnya. Pola kerja ini menciptakan aliran data yang tertib, adil, dan dapat diprediksi; karakteristik yang sangat dihargai dalam lingkungan industri, sistem kontrol real-time, dan aplikasi yang membutuhkan latensi deterministik.
+        </p>
+
+        <p style="margin-bottom:2rem;">
+          Meskipun dalam era modern topologi ring telah banyak digantikan oleh arsitektur berbasis <em>switched Ethernet</em> dan jaringan nirkabel, <strong>prinsip-prinsip dasarnya tetap hidup</strong> dalam berbagai protokol dan teknologi mutakhir seperti FDDI, SONET/SDH, Resilient Packet Ring (RPR), dan Ethernet Ring Protection (ERP/ITU-T G.8032). Memahami topologi ring berarti membangun fondasi yang kuat untuk memahami evolusi arsitektur jaringan secara keseluruhan.
+        </p>
+
+        <div class="grid-3" style="gap:1rem; border-top: 1px solid var(--bg-line); padding-top: 2rem;">
+          <div>
+            <div class="label" style="margin-bottom:0.5rem;">Metode Akses</div>
+            <p style="font-size:0.9rem; color:var(--cream);">Token Passing — teratur, adil, bebas tabrakan</p>
+          </div>
+          <div>
+            <div class="label" style="margin-bottom:0.5rem;">Keunggulan Utama</div>
+            <p style="font-size:0.9rem; color:var(--cream);">Determinisme waktu &amp; distribusi beban merata</p>
+          </div>
+          <div>
+            <div class="label" style="margin-bottom:0.5rem;">Warisan Teknologi</div>
+            <p style="font-size:0.9rem; color:var(--cream);">FDDI, SONET, RPR, Ethernet Ring Protection</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer>
+    <div class="container">
+      <div>
+        <div class="footer-brand">Topologi <span>Ring</span> — Panduan Lengkap</div>
+        <div class="footer-note" style="margin-top:0.4rem;">Materi Pembelajaran Jaringan Komputer</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family:'Cormorant Garamond',serif; font-size:1rem; color:var(--cream); font-weight:300;">Syuja Al-Aushaf Putra Ichwan</div>
+        <div class="footer-note" style="margin-top:0.3rem;">Penulis &amp; Penyusun</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to top -->
+  <a href="#hero" id="back-top" aria-label="Kembali ke atas">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </a>
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script>
+    /* ============================================================
+       1. HERO RING CANVAS ANIMATION
+       Animasi ring utama di hero section — nodes melingkar
+       dengan efek token passing yang smooth
+    ============================================================ */
+    (function() {
+      const canvas = document.getElementById('ring-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const NODE_COUNT = 8;
+      let animFrame;
+      let tokenPos = 0;    // 0.0 ~ NODE_COUNT (float, posisi token dalam ring)
+      let activeNode = 0;  // node yang sedang "transmit"
+      let transmitTimer = 0;
+      const TRANSMIT_DURATION = 60; // frames per node transmit
+      const TOKEN_SPEED = 0.04;
+
+      // Warna tema
+      const C = {
+        bg:         '#080808',
+        ring:       'rgba(201,168,76,0.12)',
+        node:       '#1a1a1a',
+        nodeBorder: 'rgba(201,168,76,0.25)',
+        nodeActive: '#c9a84c',
+        nodeHover:  '#2a2a2a',
+        token:      '#e8d5a3',
+        data:       'rgba(201,168,76,0.6)',
+        text:       '#5a5a5a',
+        textActive: '#c9a84c',
+        glow:       'rgba(201,168,76,0.15)',
+      };
+
+      // Particles untuk efek data flow
+      let particles = [];
+
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const size = Math.min(rect.width, 460);
+        canvas.width  = size * dpr;
+        canvas.height = size * dpr;
+        canvas.style.width  = size + 'px';
+        canvas.style.height = size + 'px';
+        ctx.scale(dpr, dpr);
+      }
+
+      function getNodePos(i, size) {
+        const cx = size / 2, cy = size / 2;
+        const r = size * 0.34;
+        const angle = (i / NODE_COUNT) * Math.PI * 2 - Math.PI / 2;
+        return { x: cx + Math.cos(angle) * r, y: cy + Math.sin(angle) * r };
+      }
+
+      function lerp(a, b, t) { return a + (b - a) * t; }
+
+      function spawnParticle(fromNode, size) {
+        const from = getNodePos(fromNode, size);
+        const to   = getNodePos((fromNode + 1) % NODE_COUNT, size);
+        particles.push({ x: from.x, y: from.y, tx: to.x, ty: to.y, t: 0, speed: 0.025 + Math.random() * 0.02 });
+      }
+
+      function drawFrame() {
+        const size = canvas.width / (window.devicePixelRatio || 1);
+        ctx.clearRect(0, 0, size, size);
+
+        // Draw ring track
+        const cx = size / 2, cy = size / 2;
+        const r  = size * 0.34;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = C.ring;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Subtle glow on ring
+        const glowGrad = ctx.createRadialGradient(cx, cy, r - 2, cx, cy, r + 2);
+        glowGrad.addColorStop(0, 'transparent');
+        glowGrad.addColorStop(0.5, C.glow);
+        glowGrad.addColorStop(1, 'transparent');
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = glowGrad;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Center label
+        ctx.font = `300 ${size * 0.045}px 'DM Mono', monospace`;
+        ctx.fillStyle = 'rgba(201,168,76,0.25)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('RING', cx, cy - size * 0.03);
+        ctx.font = `300 ${size * 0.035}px 'DM Mono', monospace`;
+        ctx.fillStyle = 'rgba(90,90,90,0.6)';
+        ctx.fillText('TOKEN PASSING', cx, cy + size * 0.03);
+
+        // Update token position
+        tokenPos = (tokenPos + TOKEN_SPEED) % NODE_COUNT;
+
+        // Spawn particles as token moves
+        const curNode = Math.floor(tokenPos);
+        if (curNode !== Math.floor(tokenPos - TOKEN_SPEED + 0.001)) {
+          spawnParticle(curNode, size);
+        }
+
+        // Draw nodes
+        for (let i = 0; i < NODE_COUNT; i++) {
+          const pos = getNodePos(i, size);
+          const isActive = i === activeNode;
+          const isToken  = Math.round(tokenPos) % NODE_COUNT === i;
+          const nr = size * 0.055;
+
+          // Glow for active
+          if (isActive) {
+            const g = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, nr * 2.5);
+            g.addColorStop(0, 'rgba(201,168,76,0.2)');
+            g.addColorStop(1, 'transparent');
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, nr * 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = g;
+            ctx.fill();
+          }
+
+          // Node circle
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, nr, 0, Math.PI * 2);
+          ctx.fillStyle = isActive ? 'rgba(201,168,76,0.15)' : C.node;
+          ctx.fill();
+          ctx.strokeStyle = isActive ? C.nodeActive : C.nodeBorder;
+          ctx.lineWidth = isActive ? 1.5 : 0.75;
+          ctx.stroke();
+
+          // Node label
+          ctx.font = `500 ${size * 0.028}px 'DM Mono', monospace`;
+          ctx.fillStyle = isActive ? C.nodeActive : C.text;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('N' + (i + 1), pos.x, pos.y);
+        }
+
+        // Draw token (the moving dot on the ring)
+        const tokenAngle = (tokenPos / NODE_COUNT) * Math.PI * 2 - Math.PI / 2;
+        const tx = cx + Math.cos(tokenAngle) * r;
+        const ty = cy + Math.sin(tokenAngle) * r;
+
+        // Token glow
+        const tGlow = ctx.createRadialGradient(tx, ty, 0, tx, ty, size * 0.04);
+        tGlow.addColorStop(0, 'rgba(232,213,163,0.5)');
+        tGlow.addColorStop(1, 'transparent');
+        ctx.beginPath();
+        ctx.arc(tx, ty, size * 0.04, 0, Math.PI * 2);
+        ctx.fillStyle = tGlow;
+        ctx.fill();
+
+        // Token dot
+        ctx.beginPath();
+        ctx.arc(tx, ty, size * 0.018, 0, Math.PI * 2);
+        ctx.fillStyle = C.token;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(232,213,163,0.4)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Update & draw particles
+        particles = particles.filter(p => p.t < 1);
+        for (const p of particles) {
+          p.t = Math.min(1, p.t + p.speed);
+          const px = lerp(p.x, p.tx, p.t);
+          const py = lerp(p.y, p.ty, p.t);
+          const alpha = 1 - p.t;
+          ctx.beginPath();
+          ctx.arc(px, py, size * 0.008, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(201,168,76,${alpha * 0.7})`;
+          ctx.fill();
+        }
+
+        // Advance active node transmit
+        transmitTimer++;
+        if (transmitTimer > TRANSMIT_DURATION) {
+          transmitTimer = 0;
+          activeNode = (activeNode + 1) % NODE_COUNT;
+        }
+
+        animFrame = requestAnimationFrame(drawFrame);
+      }
+
+      function init() {
+        resize();
+        if (animFrame) cancelAnimationFrame(animFrame);
+        drawFrame();
+      }
+
+      window.addEventListener('resize', () => { resize(); });
+      init();
+    })();
+
+
+    /* ============================================================
+       2. DETAIL RING CANVAS (Section 03 — Topologi Ring)
+       Diagram lebih detail dengan labels dan arah panah
+    ============================================================ */
+    (function() {
+      const canvas = document.getElementById('detail-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const NODE_COUNT = 6;
+      const LABELS = ['Server', 'PC-01', 'PC-02', 'PC-03', 'PC-04', 'Switch'];
+      let tokenPos = 0;
+      let animFrame2;
+
+      const C = {
+        ring:        'rgba(201,168,76,0.1)',
+        arrow:       'rgba(201,168,76,0.35)',
+        node:        '#141414',
+        nodeBorder:  'rgba(201,168,76,0.2)',
+        nodeActive:  '#c9a84c',
+        text:        '#5a5a5a',
+        textActive:  '#c9a84c',
+        textLabel:   '#8a8a8a',
+        token:       '#e8d5a3',
+      };
+
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const size = Math.min(rect.width, 560);
+        canvas.width  = size * dpr;
+        canvas.height = size * dpr;
+        canvas.style.width  = size + 'px';
+        canvas.style.height = size + 'px';
+        ctx.scale(dpr, dpr);
+      }
+
+      function getPos(i, size) {
+        const cx = size / 2, cy = size / 2;
+        const r  = size * 0.33;
+        const angle = (i / NODE_COUNT) * Math.PI * 2 - Math.PI / 2;
+        return { x: cx + Math.cos(angle) * r, y: cy + Math.sin(angle) * r, angle };
+      }
+
+      function drawArrow(x1,y1,x2,y2,curveDir,size) {
+        const mx = (x1+x2)/2, my = (y1+y2)/2;
+        const dx = x2-x1, dy = y2-y1;
+        const len = Math.sqrt(dx*dx+dy*dy);
+        const nx = -dy/len * curveDir * size * 0.04;
+        const ny =  dx/len * curveDir * size * 0.04;
+        ctx.beginPath();
+        ctx.moveTo(x1,y1);
+        ctx.quadraticCurveTo(mx+nx, my+ny, x2,y2);
+        ctx.strokeStyle = C.arrow;
+        ctx.lineWidth = 0.75;
+        ctx.stroke();
+        // arrowhead
+        const angle = Math.atan2(y2-(my+ny), x2-(mx+nx));
+        const hs = size * 0.012;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - hs*Math.cos(angle-0.4), y2 - hs*Math.sin(angle-0.4));
+        ctx.lineTo(x2 - hs*Math.cos(angle+0.4), y2 - hs*Math.sin(angle+0.4));
+        ctx.closePath();
+        ctx.fillStyle = C.arrow;
+        ctx.fill();
+      }
+
+      function drawFrame2() {
+        const size = canvas.width / (window.devicePixelRatio || 1);
+        ctx.clearRect(0, 0, size, size);
+        const cx = size/2, cy = size/2;
+
+        tokenPos = (tokenPos + 0.025) % NODE_COUNT;
+        const activeNode = Math.floor(tokenPos) % NODE_COUNT;
+
+        // Draw connections with arrows
+        for (let i = 0; i < NODE_COUNT; i++) {
+          const p1 = getPos(i, size);
+          const p2 = getPos((i+1) % NODE_COUNT, size);
+          const nr = size * 0.065;
+          // Shorten from node edge
+          const dx = p2.x - p1.x, dy = p2.y - p1.y;
+          const dist = Math.sqrt(dx*dx+dy*dy);
+          const sx = p1.x + (dx/dist)*nr;
+          const sy = p1.y + (dy/dist)*nr;
+          const ex = p2.x - (dx/dist)*nr;
+          const ey = p2.y - (dy/dist)*nr;
+          drawArrow(sx,sy,ex,ey, 1, size);
+        }
+
+        // Draw nodes
+        for (let i = 0; i < NODE_COUNT; i++) {
+          const pos = getPos(i, size);
+          const isActive = i === activeNode;
+          const nr = size * 0.065;
+
+          if (isActive) {
+            const g = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, nr * 2.2);
+            g.addColorStop(0, 'rgba(201,168,76,0.18)');
+            g.addColorStop(1, 'transparent');
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, nr*2.2, 0, Math.PI*2);
+            ctx.fillStyle = g;
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, nr, 0, Math.PI*2);
+          ctx.fillStyle = isActive ? 'rgba(201,168,76,0.12)' : C.node;
+          ctx.fill();
+          ctx.strokeStyle = isActive ? C.nodeActive : C.nodeBorder;
+          ctx.lineWidth = isActive ? 1.5 : 0.75;
+          ctx.stroke();
+
+          // Icon-like square inside
+          const sq = nr * 0.45;
+          ctx.strokeStyle = isActive ? 'rgba(201,168,76,0.6)' : 'rgba(90,90,90,0.4)';
+          ctx.lineWidth = 0.75;
+          ctx.strokeRect(pos.x - sq/2, pos.y - sq/2, sq, sq);
+
+          // Label outside
+          const labelR = size * 0.44;
+          const lx = cx + Math.cos(pos.angle) * labelR;
+          const ly = cy + Math.sin(pos.angle) * labelR;
+          ctx.font = `${size*0.028}px 'DM Mono', monospace`;
+          ctx.fillStyle = isActive ? C.textActive : C.textLabel;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(LABELS[i], lx, ly);
+        }
+
+        // Token
+        const tAngle = (tokenPos / NODE_COUNT) * Math.PI * 2 - Math.PI / 2;
+        const tr = size * 0.33;
+        const tx = cx + Math.cos(tAngle) * tr;
+        const ty = cy + Math.sin(tAngle) * tr;
+        ctx.beginPath();
+        ctx.arc(tx, ty, size*0.016, 0, Math.PI*2);
+        ctx.fillStyle = C.token;
+        ctx.shadowColor = 'rgba(232,213,163,0.8)';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Center text
+        ctx.font = `300 ${size*0.038}px 'Cormorant Garamond', serif`;
+        ctx.fillStyle = 'rgba(201,168,76,0.2)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Token Ring', cx, cy - size*0.025);
+        ctx.font = `300 ${size*0.025}px 'DM Mono', monospace`;
+        ctx.fillStyle = 'rgba(90,90,90,0.5)';
+        ctx.fillText('IEEE 802.5', cx, cy + size*0.025);
+
+        // Active node status text
+        ctx.font = `${size*0.022}px 'DM Mono', monospace`;
+        ctx.fillStyle = 'rgba(201,168,76,0.5)';
+        ctx.textAlign = 'center';
+        ctx.fillText('▶ ' + LABELS[activeNode] + ' sedang transmit', cx, size - size*0.06);
+
+        animFrame2 = requestAnimationFrame(drawFrame2);
+      }
+
+      function init2() {
+        resize();
+        if (animFrame2) cancelAnimationFrame(animFrame2);
+        drawFrame2();
+      }
+
+      window.addEventListener('resize', () => { resize(); });
+      init2();
+    })();
+
+
+    /* ============================================================
+       3. INTERSECTION OBSERVER — Fade-in on scroll
+    ============================================================ */
+    (function() {
+      if (!('IntersectionObserver' in window)) {
+        // Fallback: just show everything
+        document.querySelectorAll('.fade-up').forEach(el => el.classList.add('visible'));
+        return;
+      }
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry, idx) => {
+          if (entry.isIntersecting) {
+            // Stagger siblings
+            const siblings = entry.target.parentElement.querySelectorAll('.fade-up');
+            let delay = 0;
+            siblings.forEach((sib, i) => {
+              if (sib === entry.target) delay = i * 60;
+            });
+            setTimeout(() => entry.target.classList.add('visible'), delay);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+      document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+    })();
+
+
+    /* ============================================================
+       4. BACK TO TOP BUTTON
+    ============================================================ */
+    (function() {
+      const btn = document.getElementById('back-top');
+      if (!btn) return;
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 400) btn.classList.add('show');
+        else btn.classList.remove('show');
+      }, { passive: true });
+    })();
+
+
+    /* ============================================================
+       5. NAV SCROLL SHRINK (subtle)
+    ============================================================ */
+    (function() {
+      const nav = document.querySelector('nav');
+      if (!nav) return;
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 60) {
+          nav.style.padding = '0.875rem 0';
+        } else {
+          nav.style.padding = '1.25rem 0';
+        }
+      }, { passive: true });
+    })();
+  </script>
+
+</body>
+</html>
